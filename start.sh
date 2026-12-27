@@ -22,6 +22,7 @@ fi
 
 run mkdir -p "$BUILD_DIR"
 run cp "$PROJECT_DIR/app/index.html" "$BUILD_DIR/index.html"
+run cp "$PROJECT_DIR/app/favicon.svg" "$BUILD_DIR/favicon.svg"
 run mkdir -p /home/runner/work/_temp/omgithub-web
 run node -e 'const fs=require("node:fs"); const [project,directory]=process.argv.slice(1); fs.writeFileSync("/home/runner/work/_temp/omgithub-web/deployment-output.json", JSON.stringify({project,directory})+"\n")' "$PROJECT_DIR" "$BUILD_DIR"
 # Use a small Python static server; it stays in the foreground for the controller.

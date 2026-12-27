@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Vice Heat</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><title>Vice Heat</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;font-family:Impact,'Arial Black',sans-serif}canvas{display:block;width:100vw;height:100vh}
 #hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:2px 2px #111}.brand{position:absolute;left:24px;top:18px;font-size:25px;letter-spacing:2px}.brand b{color:#ffcf40}.wanted{position:absolute;right:25px;top:20px;font-size:28px;color:#ffd52e;letter-spacing:6px}.stats{position:absolute;left:24px;bottom:24px;font-size:19px}.mission{position:absolute;right:24px;bottom:24px;width:310px;background:rgba(4,10,24,.88);border-left:5px solid #ffcf40;padding:12px 16px;font-family:Arial}.mission h3{margin:0 0 6px;color:#ffcf40;font-size:14px}.mission p{margin:0;font-size:16px}.toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:44px;color:#ffcf40;text-align:center;opacity:0;transition:.25s}.toast.show{opacity:1}
@@ -24,13 +24,13 @@ function marker(){return mission===0?[620,780]:mission===1?[1800,1600]:[400,400]
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1400)}
 function enter(){if(p.car){p.x+=Math.cos(p.a)*45;p.y+=Math.sin(p.a)*45;p.car=null;toast('ON FOOT');return}for(const v of cars)if(Math.hypot(v.x-p.x,v.y-p.y)<55){p.car=v;toast('VEHICLE ACQUIRED');return}}
 function shoot(){if(!started)return;bullets.push({x:p.x+Math.cos(p.a)*25,y:p.y+Math.sin(p.a)*25,vx:Math.cos(p.a)*12,vy:Math.sin(p.a)*12,life:65})}
-function mt(){return mission===0?'Reach the gold marker':mission===1?'Steal a fast ride at the docks':mission===2?'Eliminate the street gang':mission===3?'All jobs complete. Free roam!':''}
+function mt(){return mission===0?'Reach the gold marker':mission===1?'Find and enter a vehicle, then reach the docks':mission===2?'Eliminate the street gang':mission===3?'All jobs complete. Free roam!':''}
 function update(){
 let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(mm.x||mm.y){dx=mm.x;dy=mm.y}if(dx||dy){let d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;p.a=Math.atan2(dy,dx);let s=p.car?7:3.4;p.x=Math.max(25,Math.min(world.w-25,p.x+dx*s));p.y=Math.max(25,Math.min(world.h-25,p.y+dy*s));if(p.car){p.car.x=p.x;p.car.y=p.y;p.car.a=p.a}}
 for(const n of npcs){n.x+=Math.cos(n.a)*.35;n.y+=Math.sin(n.a)*.35;if(n.x<0||n.x>world.w||n.y<0||n.y>world.h)n.a+=Math.PI}
 if(mission>=2)for(const e of enemies)if(!e.dead){let d=Math.hypot(p.x-e.x,p.y-e.y);if(d<420){e.a=Math.atan2(p.y-e.y,p.x-e.x);e.x+=Math.cos(e.a)*.8;e.y+=Math.sin(e.a)*.8;if(d<35&&hold%60===0)hp=Math.max(0,hp-5)}}
 for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];b.x+=b.vx;b.y+=b.vy;b.life--;for(const e of enemies)if(!e.dead&&Math.hypot(b.x-e.x,b.y-e.y)<18){e.hp--;if(e.hp<=0){e.dead=true;cash+=25}b.life=0}if(b.life<=0)bullets.splice(i,1)}
-let [mx,my]=marker();if(Math.hypot(p.x-mx,p.y-my)<55){hold++;if(mission===0&&hold===35){mission=1;hold=0;cash+=100;toast('JOB 1 COMPLETE +$100');document.getElementById('missionText').textContent=mt()}else if(mission===1&&hold===35){mission=2;hold=0;cash+=150;wanted=2;toast('CHIP THE THUGS');document.getElementById('missionText').textContent=mt()}}else hold=0;
+let [mx,my]=marker();if(Math.hypot(p.x-mx,p.y-my)<55){hold++;if(mission===0&&hold===35){mission=1;hold=0;cash+=100;toast('JOB 1 COMPLETE +$100');document.getElementById('missionText').textContent=mt()}else if(mission===1&&hold===35&&p.car){mission=2;hold=0;cash+=150;wanted=2;toast('CHIP THE THUGS');document.getElementById('missionText').textContent=mt()}else if(mission===1&&hold===35&&!p.car){hold=34;toast('GET IN A VEHICLE FIRST')}}else hold=0;
 if(mission===2&&!enemies.some(e=>!e.dead)){mission=3;cash+=500;wanted=0;toast('CITY CLEAN +$500');document.getElementById('missionText').textContent=mt()}
 if(hp<=0){hp=100;cash=Math.max(0,cash-50);p.x=1100;p.y=1100;toast('WASTED -$50')}
 cam.x+=(p.x-W/2-cam.x)*.1;cam.y+=(p.y-H/2-cam.y)*.1;cam.x=Math.max(0,Math.min(world.w-W,cam.x));cam.y=Math.max(0,Math.min(world.h-H,cam.y));hold++;
